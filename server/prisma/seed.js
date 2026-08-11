@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { generateShareCode } from "../src/utils/shareCode.js";
 
 const prisma = new PrismaClient();
 
@@ -236,6 +237,14 @@ async function main() {
     });
     console.log(`Creada: "${pollData.question}"`);
   }
+
+  // Backfill: las encuestas sembradas antes de la v4 no tienen codigo para
+  // compartir. Idempotente — solo toca las que les falte.
+  const withoutCode = await prisma.poll.findMany({ where: { shareCode: null }, select: { id: true } });
+  for (const poll of withoutCode) {
+    await prisma.poll.update({ where: { id: poll.id }, data: { shareCode: await generateShareCode() } });
+  }
+  if (withoutCode.length) console.log(`Códigos generados para ${withoutCode.length} encuestas`);
 }
 
 main()

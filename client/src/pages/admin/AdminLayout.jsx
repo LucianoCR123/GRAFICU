@@ -1,8 +1,21 @@
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../../AuthContext";
+import { api } from "../../api";
 
 export default function AdminLayout() {
   const { user, logout } = useAuth();
+  const location = useLocation();
+  const [pendingCount, setPendingCount] = useState(0);
+
+  // Se recuenta al cambiar de pantalla para que el contador baje apenas
+  // apruebes o rechaces algo.
+  useEffect(() => {
+    api
+      .adminPendingPolls()
+      .then((polls) => setPendingCount(polls.length))
+      .catch(() => {});
+  }, [location.pathname]);
 
   return (
     <div className="admin-shell">
@@ -13,6 +26,9 @@ export default function AdminLayout() {
         <div className="admin-topbar-links">
           <NavLink to="/admin" end className={({ isActive }) => (isActive ? "active" : "")}>
             Encuestas
+          </NavLink>
+          <NavLink to="/admin/pendientes" className={({ isActive }) => (isActive ? "active" : "")}>
+            Pendientes{pendingCount > 0 ? ` (${pendingCount})` : ""}
           </NavLink>
           <NavLink to="/admin/casos" className={({ isActive }) => (isActive ? "active" : "")}>
             Casos

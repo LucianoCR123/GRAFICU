@@ -3,6 +3,7 @@ import BottomNav from "./components/BottomNav";
 import { RequireAuth } from "./components/RouteGuards";
 import Home from "./pages/Home";
 import Categories from "./pages/Categories";
+import CreatePoll from "./pages/CreatePoll";
 import Trending from "./pages/Trending";
 import PollDetail from "./pages/PollDetail";
 import Login from "./pages/Login";
@@ -19,6 +20,14 @@ export default function ConsumerShell() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/categorias" element={<Categories />} />
+          <Route
+            path="/crear"
+            element={
+              <RequireAuth>
+                <CreatePoll />
+              </RequireAuth>
+            }
+          />
           <Route path="/tendencias" element={<Trending />} />
           <Route path="/encuestas/:id" element={<PollDetail />} />
           <Route path="/login" element={<Login />} />

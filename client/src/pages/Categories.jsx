@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { api } from "../api";
 import { CATEGORIES, CATEGORY_EMOJI } from "../constants";
 import PollListItem from "../components/PollListItem";
 
 export default function Categories() {
+  const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [results, setResults] = useState(null);
   const [error, setError] = useState("");
+  const [code, setCode] = useState("");
+  const [codeError, setCodeError] = useState("");
 
   const active = Boolean(search.trim() || category);
 
@@ -25,6 +29,17 @@ export default function Categories() {
     return () => clearTimeout(timeout);
   }, [search, category, active]);
 
+  async function handleCode(e) {
+    e.preventDefault();
+    setCodeError("");
+    try {
+      const { id } = await api.resolveCode(code.trim());
+      navigate(`/encuestas/${id}`);
+    } catch (err) {
+      setCodeError(err.message);
+    }
+  }
+
   return (
     <div className="page">
       <h1>Categorías</h1>
@@ -37,6 +52,20 @@ export default function Categories() {
           onChange={(e) => setSearch(e.target.value)}
         />
       </div>
+
+      <form className="code-form" onSubmit={handleCode}>
+        <input
+          type="text"
+          placeholder="¿Tienes un código?"
+          value={code}
+          onChange={(e) => setCode(e.target.value.toUpperCase())}
+          maxLength={6}
+        />
+        <button type="submit" className="secondary" disabled={!code.trim()}>
+          Ir
+        </button>
+      </form>
+      {codeError && <p className="error small">{codeError}</p>}
 
       {!active && (
         <div className="category-grid">

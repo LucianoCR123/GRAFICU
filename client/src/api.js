@@ -36,6 +36,9 @@ export const api = {
     return request(`/polls${qs ? `?${qs}` : ""}`);
   },
   myVotes: () => request("/polls/mine"),
+  myCreatedPolls: () => request("/polls/mine/created"),
+  createPoll: (payload) => request("/polls", { method: "POST", body: payload }),
+  resolveCode: (code) => request(`/polls/code/${encodeURIComponent(code)}`),
   getPoll: (id) => request(`/polls/${id}`),
   getResults: (id, filters = {}) => {
     const params = Object.fromEntries(Object.entries(filters).filter(([, v]) => v));
@@ -50,6 +53,10 @@ export const api = {
   adminCreatePoll: (payload) => request("/admin/polls", { method: "POST", body: payload }),
   adminUpdatePoll: (id, payload) => request(`/admin/polls/${id}`, { method: "PATCH", body: payload }),
   adminDeletePoll: (id) => request(`/admin/polls/${id}`, { method: "DELETE" }),
+  adminListPolls: () => request("/admin/polls"),
+  adminPendingPolls: () => request("/admin/polls/pending"),
+  adminSetPollStatus: (id, status) =>
+    request(`/admin/polls/${id}/status`, { method: "PATCH", body: { status } }),
 
   listCases: () => request("/cases"),
   adminCreateCase: (payload) => request("/cases", { method: "POST", body: payload }),

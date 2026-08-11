@@ -6,6 +6,69 @@ import { CATEGORIES, PROFILE_FIELDS } from "../utils/constants.js";
 const router = Router();
 router.use(requireAuth, requireAdmin);
 
+// Listado completo para el admin: incluye pendientes y rechazadas, que el
+// GET /api/polls publico nunca devuelve.
+router.get("/", async (_req, res) => {
+  const polls = await prisma.poll.findMany({
+    orderBy: { createdAt: "desc" },
+    include: {
+      case: { select: { title: true } },
+      _count: { select: { votes: true } },
+    },
+  });
+
+  res.json(
+    polls.map((p) => ({
+      id: p.id,
+      category: p.category,
+      question: p.question,
+      status: p.status,
+      shareCode: p.shareCode,
+      audience: p.audience,
+      requiredProfileField: p.requiredProfileField,
+      hasCounterQuestion: Boolean(p.counterQuestion),
+      totalVotes: p._count.votes,
+      case: p.case ? { title: p.case.title } : null,
+    }))
+  );
+});
+
+// Cola de moderacion: aca SI se muestra quien la creo (es la vista privada
+// del admin, no una vista publica).
+router.get("/pending", async (_req, res) => {
+  const polls = await prisma.poll.findMany({
+    where: { status: "pending" },
+    orderBy: { createdAt: "asc" },
+    include: {
+      options: { orderBy: { sortOrder: "asc" } },
+      createdBy: { select: { email: true } },
+    },
+  });
+
+  res.json(
+    polls.map((p) => ({
+      id: p.id,
+      category: p.category,
+      question: p.question,
+      counterQuestion: p.counterQuestion,
+      audience: p.audience,
+      shareCode: p.shareCode,
+      createdAt: p.createdAt,
+      createdByEmail: p.createdBy?.email ?? null,
+      options: p.options.map((o) => ({ id: o.id, label: o.label })),
+    }))
+  );
+});
+
+router.patch("/:id/status", async (req, res) => {
+  const { status } = req.body || {};
+  if (!["approved", "rejected"].includes(status)) {
+    return res.status(400).json({ error: "Estado inválido" });
+  }
+  await prisma.poll.update({ where: { id: req.params.id }, data: { status } });
+  res.json({ ok: true });
+});
+
 function validateOptions(options) {
   if (!Array.isArray(options)) return "Faltan las opciones";
   const cleaned = options.map((o) => (typeof o === "string" ? o.trim() : "")).filter(Boolean);

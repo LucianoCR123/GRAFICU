@@ -42,12 +42,17 @@ export default function Profile() {
 
   const [history, setHistory] = useState(null);
   const [historyError, setHistoryError] = useState("");
+  const [myPolls, setMyPolls] = useState(null);
 
   useEffect(() => {
     api
       .myVotes()
       .then(setHistory)
       .catch((err) => setHistoryError(err.message));
+    api
+      .myCreatedPolls()
+      .then(setMyPolls)
+      .catch(() => {});
   }, []);
 
   const completedCount = OPTIONAL_FIELDS.filter((f) => user[f.key]).length;
@@ -212,6 +217,33 @@ export default function Profile() {
           {pwStatus && <p className="success">{pwStatus}</p>}
           <button type="submit">Actualizar contraseña</button>
         </form>
+      </div>
+
+      <div className="profile-section card">
+        <div className="results-header">
+          <h2 style={{ margin: 0 }}>Tus encuestas</h2>
+          <Link to="/crear" className="small">
+            + Crear
+          </Link>
+        </div>
+        {!myPolls && <p className="muted small">Cargando...</p>}
+        {myPolls && myPolls.length === 0 && (
+          <p className="muted small">Todavía no has creado ninguna encuesta.</p>
+        )}
+        {myPolls && myPolls.length > 0 && (
+          <div className="history-list">
+            {myPolls.map((p) => (
+              <Link to={`/encuestas/${p.id}`} key={p.id} className="history-row">
+                <div className="history-row-question">{p.question}</div>
+                <div className="muted small">
+                  {p.status === "pending" && "⏳ En revisión"}
+                  {p.status === "approved" && `✅ Aprobada · código ${p.shareCode}`}
+                  {p.status === "rejected" && "❌ Rechazada"}
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="profile-section card">

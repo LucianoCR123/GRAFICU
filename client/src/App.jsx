@@ -6,6 +6,7 @@ import AdminPolls from "./pages/admin/AdminPolls";
 import AdminPollForm from "./pages/admin/AdminPollForm";
 import AdminCases from "./pages/admin/AdminCases";
 import AdminCaseForm from "./pages/admin/AdminCaseForm";
+import AdminPending from "./pages/admin/AdminPending";
 
 // Dos shells separados a nivel de ruta: /admin/* es una pagina de
 // escritorio (AdminLayout, sin frame de telefono ni bottom nav) porque es
@@ -25,6 +26,7 @@ export default function App() {
         <Route index element={<AdminPolls />} />
         <Route path="nueva" element={<AdminPollForm />} />
         <Route path=":id/editar" element={<AdminPollForm />} />
+        <Route path="pendientes" element={<AdminPending />} />
         <Route path="casos" element={<AdminCases />} />
         <Route path="casos/nuevo" element={<AdminCaseForm />} />
         <Route path="casos/:id/editar" element={<AdminCaseForm />} />

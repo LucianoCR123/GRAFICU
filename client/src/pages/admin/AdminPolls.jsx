@@ -8,7 +8,7 @@ export default function AdminPolls() {
   const [error, setError] = useState("");
 
   function reload() {
-    api.listPolls().then(setPolls).catch((err) => setError(err.message));
+    api.adminListPolls().then(setPolls).catch((err) => setError(err.message));
   }
 
   useEffect(reload, []);
@@ -42,6 +42,9 @@ export default function AdminPolls() {
               <div>
                 <div style={{ fontWeight: 600 }}>{p.question}</div>
                 <div className="muted small">
+                  {p.status !== "approved" && (
+                    <strong>{p.status === "pending" ? "⏳ Pendiente · " : "❌ Rechazada · "}</strong>
+                  )}
                   {labelFor(CATEGORIES, p.category)} · {p.totalVotes} votos
                   {p.hasCounterQuestion ? " · con pregunta de control" : ""}
                   {p.requiredProfileField

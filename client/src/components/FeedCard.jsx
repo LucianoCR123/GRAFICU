@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../AuthContext";
 import { labelFor, CATEGORIES, CATEGORY_EMOJI, PROFILE_FIELD_PHRASES } from "../constants";
+import { describeAudience, hasAudience } from "../audience";
 import ResultsChart from "./ResultsChart";
 
 export default function FeedCard({ poll }) {
@@ -14,7 +15,8 @@ export default function FeedCard({ poll }) {
 
   const hasVoted = Boolean(myVote);
   const missingField = poll.requiredProfileField && user && !user[poll.requiredProfileField];
-  const canVoteInline = user && !poll.hasCounterQuestion && !missingField;
+  const blockedByAudience = user && poll.canVote && !poll.canVote.ok;
+  const canVoteInline = user && !poll.hasCounterQuestion && !missingField && !blockedByAudience;
 
   useEffect(() => {
     if (!hasVoted) return;
@@ -47,6 +49,9 @@ export default function FeedCard({ poll }) {
         <span className="badge">{labelFor(CATEGORIES, poll.category)}</span>
         {poll.hasCounterQuestion && <span className="badge badge-counter">Pregunta de control</span>}
         {poll.case && <span className="badge badge-case">Caso</span>}
+        {hasAudience(poll.audience) && (
+          <span className="badge badge-audience">{describeAudience(poll.audience)}</span>
+        )}
       </div>
 
       {poll.case && (
@@ -76,7 +81,15 @@ export default function FeedCard({ poll }) {
         </div>
       )}
 
-      {!hasVoted && user && missingField && (
+      {!hasVoted && blockedByAudience && (
+        <div className="vote-locked-banner">
+          <p className="muted small">
+            No puedes votar en esta: {describeAudience(poll.audience).toLowerCase()}.
+          </p>
+        </div>
+      )}
+
+      {!hasVoted && user && !blockedByAudience && missingField && (
         <div className="vote-locked-banner">
           <p className="muted small">
             Agrega {PROFILE_FIELD_PHRASES[poll.requiredProfileField]} en tu perfil para participar.
@@ -104,7 +117,7 @@ export default function FeedCard({ poll }) {
         </div>
       )}
 
-      {!hasVoted && user && !missingField && poll.hasCounterQuestion && (
+      {!hasVoted && user && !missingField && !blockedByAudience && poll.hasCounterQuestion && (
         <Link to={`/encuestas/${poll.id}`}>
           <button type="button">Responder (tiene pregunta de control)</button>
         </Link>

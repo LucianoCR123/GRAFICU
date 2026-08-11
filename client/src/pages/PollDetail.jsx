@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../AuthContext";
 import { labelFor, CATEGORIES, PROFILE_FIELD_PHRASES } from "../constants";
+import { describeAudience, hasAudience } from "../audience";
 import DemographicFilters from "../components/DemographicFilters";
 import ResultsChart from "../components/ResultsChart";
 import CommentSection from "../components/CommentSection";
@@ -73,6 +74,7 @@ export default function PollDetail() {
 
   const alreadyVoted = Boolean(poll.myVote);
   const missingField = poll.requiredProfileField && user && !user[poll.requiredProfileField];
+  const blockedByAudience = user && poll.canVote && !poll.canVote.ok;
 
   return (
     <div className="page">
@@ -82,6 +84,16 @@ export default function PollDetail() {
         </Link>
       </p>
       <span className="badge">{labelFor(CATEGORIES, poll.category)}</span>
+      {hasAudience(poll.audience) && (
+        <span className="badge badge-audience" style={{ marginLeft: "0.4rem" }}>
+          {describeAudience(poll.audience)}
+        </span>
+      )}
+      {poll.status === "pending" && (
+        <span className="badge badge-counter" style={{ marginLeft: "0.4rem" }}>
+          Pendiente de aprobación
+        </span>
+      )}
 
       {poll.case && (
         <div className="case-block" style={{ marginTop: "0.8rem" }}>
@@ -101,7 +113,16 @@ export default function PollDetail() {
 
       <h1>{poll.question}</h1>
 
-      {!alreadyVoted && missingField && (
+      {!alreadyVoted && blockedByAudience && (
+        <div className="card vote-locked-banner">
+          <p className="muted small">
+            No puedes votar en esta encuesta: {describeAudience(poll.audience).toLowerCase()}. Puedes ver
+            los resultados abajo.
+          </p>
+        </div>
+      )}
+
+      {!alreadyVoted && !blockedByAudience && missingField && (
         <div className="card vote-locked-banner">
           <p className="muted small">
             Agrega {PROFILE_FIELD_PHRASES[poll.requiredProfileField]} en tu perfil para participar en
@@ -113,7 +134,7 @@ export default function PollDetail() {
         </div>
       )}
 
-      {!alreadyVoted && !missingField && (
+      {!alreadyVoted && !missingField && !blockedByAudience && (
         <form className="card" onSubmit={handleVote}>
           <div className="option-list">
             {poll.options.map((o) => (
@@ -215,6 +236,21 @@ export default function PollDetail() {
               )}
             </>
           )}
+        </div>
+      )}
+
+      {poll.shareCode && (
+        <div className="share-block">
+          <div>
+            <div className="muted small">Compártela con tus amigos con este código</div>
+            <div className="share-code">{poll.shareCode}</div>
+          </div>
+          <button
+            className="secondary"
+            onClick={() => navigator.clipboard?.writeText(`${window.location.origin}/encuestas/${poll.id}`)}
+          >
+            Copiar link
+          </button>
         </div>
       )}
 

@@ -28,8 +28,9 @@ model User {
   politicalLeaning   String? // "izquierda" | "centro" | "derecha" | "apolitico"
   religion           String? // "catolico" | "cristiano" | "musulman" | "judio" | "ateo_agnostico" | "otro"
 
-  votes    Vote[]
-  comments Comment[]
+  votes        Vote[]
+  comments     Comment[]
+  createdPolls Poll[]    @relation("PollAuthor")
 }
 
 model Case {
@@ -57,8 +58,17 @@ model Poll {
   // Si esta seteado, la pregunta pertenece a un caso narrado (varias
   // preguntas pueden compartir el mismo caso). SetNull: borrar el caso no
   // borra las preguntas, solo las deja sueltas.
-  caseId    String?
-  case      Case?    @relation(fields: [caseId], references: [id], onDelete: SetNull)
+  caseId String?
+  case   Case?   @relation(fields: [caseId], references: [id], onDelete: SetNull)
+  // Las encuestas que crea un usuario nacen "pending" y solo salen al feed
+  // cuando el admin las aprueba; las del admin/seed nacen "approved".
+  status      String  @default("approved") // "pending" | "approved" | "rejected"
+  createdById String?
+  createdBy   User?   @relation("PollAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+  shareCode   String? @unique // codigo corto para compartir con amigos
+  // A quien va dirigida. Ausente/vacio = sin restriccion. Ver
+  // server/src/utils/audience.js para la forma y el matching.
+  audience  Json?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
