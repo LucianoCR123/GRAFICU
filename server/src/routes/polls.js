@@ -153,6 +153,24 @@ router.post("/", requireAuth, async (req, res) => {
   const audienceError = validateAudience(audience);
   if (audienceError) return res.status(400).json({ error: audienceError });
 
+  // Solo puedes segmentar por un campo opcional si tu propio perfil lo tiene
+  // lleno (mismo candado que muestra la UI al crear).
+  const gated = {
+    education: "education",
+    relationshipStatus: "relationshipStatus",
+    sexuality: "sexuality",
+    politicalLeaning: "politicalLeaning",
+    religion: "religion",
+    occupations: "occupation",
+  };
+  for (const [audienceKey, profileField] of Object.entries(gated)) {
+    if (audience?.[audienceKey]?.length && !req.user[profileField]) {
+      return res.status(400).json({
+        error: `Completa ${profileField} en tu perfil para poder dirigir la encuesta por ese criterio`,
+      });
+    }
+  }
+
   const hasAudience = audience && Object.values(audience).some((v) => (Array.isArray(v) ? v.length : v));
   const shareCode = await generateShareCode();
 

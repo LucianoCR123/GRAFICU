@@ -10,14 +10,27 @@ import {
 import { COUNTRIES } from "./countries";
 
 // Criterios de audiencia que usan listas cerradas (mismo orden que el
-// formulario de "¿Para quién es esta encuesta?").
+// formulario de "¿Para quién es esta encuesta?"). `profileField` es el campo
+// del perfil que hay que tener lleno para poder dirigir por ese criterio:
+// si quieres segmentar por religión, primero cuentas la tuya. `genders` no
+// lo necesita porque el género es obligatorio al registrarse.
 export const AUDIENCE_LISTS = [
-  { key: "genders", label: "Género", options: GENDERS },
-  { key: "education", label: "Educación", options: EDUCATION },
-  { key: "relationshipStatus", label: "Estado civil", options: RELATIONSHIP_STATUS },
-  { key: "sexuality", label: "Sexualidad", options: SEXUALITY },
-  { key: "politicalLeaning", label: "Orientación política", options: POLITICAL_LEANING },
-  { key: "religion", label: "Religión", options: RELIGION },
+  { key: "genders", label: "Género", options: GENDERS, profileField: null },
+  { key: "education", label: "Educación", options: EDUCATION, profileField: "education" },
+  {
+    key: "relationshipStatus",
+    label: "Estado civil",
+    options: RELATIONSHIP_STATUS,
+    profileField: "relationshipStatus",
+  },
+  { key: "sexuality", label: "Sexualidad", options: SEXUALITY, profileField: "sexuality" },
+  {
+    key: "politicalLeaning",
+    label: "Orientación política",
+    options: POLITICAL_LEANING,
+    profileField: "politicalLeaning",
+  },
+  { key: "religion", label: "Religión", options: RELIGION, profileField: "religion" },
 ];
 
 const GENDER_PHRASES = {

@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api";
+import { useAuth } from "../AuthContext";
 import { CATEGORIES } from "../constants";
 import { COUNTRIES } from "../countries";
 import { AUDIENCE_LISTS } from "../audience";
+import AudienceCriterion from "../components/AudienceCriterion";
 
 export default function CreatePoll() {
+  const { user, setUser } = useAuth();
   const [category, setCategory] = useState("general");
   const [question, setQuestion] = useState("");
   const [options, setOptions] = useState(["", ""]);
@@ -179,22 +182,13 @@ export default function CreatePoll() {
           podrá votar.
         </p>
 
-        {AUDIENCE_LISTS.map(({ key, label, options: opts }) => (
-          <div className="field" key={key}>
-            <label>{label}</label>
-            <div className="audience-options">
-              {opts.map((o) => (
-                <button
-                  key={o.value}
-                  type="button"
-                  className={`chip-toggle ${lists[key]?.includes(o.value) ? "chip-toggle-active" : ""}`}
-                  onClick={() => toggleListValue(key, o.value)}
-                >
-                  {o.label}
-                </button>
-              ))}
-            </div>
-          </div>
+        {AUDIENCE_LISTS.map((criterion) => (
+          <AudienceCriterion
+            key={criterion.key}
+            criterion={criterion}
+            selected={lists[criterion.key]}
+            onToggle={toggleListValue}
+          />
         ))}
 
         <div className="field">
@@ -219,15 +213,39 @@ export default function CreatePoll() {
           </div>
         </div>
 
-        <div className="field">
-          <label>Ocupaciones (separadas por coma)</label>
-          <input
-            type="text"
-            placeholder="Ej: ingeniero, médico, estudiante"
-            value={occupations}
-            onChange={(e) => setOccupations(e.target.value)}
-          />
-        </div>
+        {user.occupation ? (
+          <div className="field">
+            <label>Ocupaciones (separadas por coma)</label>
+            <input
+              type="text"
+              placeholder="Ej: ingeniero, médico, estudiante"
+              value={occupations}
+              onChange={(e) => setOccupations(e.target.value)}
+            />
+          </div>
+        ) : (
+          <div className="field">
+            <label>🔒 Ocupación</label>
+            <div className="criterion-locked">
+              <p className="muted small" style={{ marginTop: 0 }}>
+                Para dirigir tu encuesta por ocupación, primero cuéntanos en qué trabajas tú.
+              </p>
+              <input
+                type="text"
+                placeholder="Ej: ingeniero"
+                onBlur={async (e) => {
+                  if (!e.target.value.trim()) return;
+                  const updated = await api.updateProfile({ occupation: e.target.value.trim() });
+                  setUser(updated);
+                }}
+              />
+              <p className="privacy-note">
+                🔒 Es completamente privado: nadie ve tu ocupación. Solo se usa de forma anónima y
+                agrupada para los resultados.
+              </p>
+            </div>
+          </div>
+        )}
 
         <div className="field">
           <label>Países</label>
