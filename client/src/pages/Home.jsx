@@ -1,18 +1,52 @@
 import { Link, useSearchParams } from "react-router-dom";
 import SwipeFeed from "../components/SwipeFeed";
 
+const modes = [
+  { id: "daily", title: "Graficu Daily", detail: "Tres preguntas para descubrir cómo respondió la comunidad.", mark: "◷" },
+  { id: "explorar", title: "Explorar", detail: "Vota y compara por país, edad o género.", mark: "◎" },
+  { id: "estudios", title: "Estudios", detail: "Pon tu respuesta frente a una encuesta real.", mark: "▥" },
+  { id: "divididas", title: "Más divididas", detail: "Las preguntas con las respuestas más parejas.", mark: "◐" },
+];
+
 export default function Home() {
   const [params] = useSearchParams();
-  const daily = params.get("vista") === "daily";
+  const selected = modes.find(({ id }) => id === params.get("vista") && id !== "estudios");
+  const preview = params.get("prueba") === "1";
+  const homePath = preview ? "/?prueba=1" : "/";
+
+  if (selected) {
+    return (
+      <div className="home-view mode-view">
+        <header className="mode-header">
+          <Link to={homePath}>← Inicio</Link>
+          <h1>{selected.title}</h1>
+        </header>
+        <SwipeFeed key={selected.id} mode={selected.id} />
+      </div>
+    );
+  }
 
   return (
-    <div className="home-view">
-      <nav className="home-view-nav" aria-label="Encuestas de inicio">
-        <Link to="/" aria-current={daily ? undefined : "page"}>Explorar</Link>
-        <Link to="/?vista=daily" aria-current={daily ? "page" : undefined}>Graficu Daily</Link>
-        <Link to="/estudios">Estudios</Link>
+    <main className="page mode-hub">
+      <div aria-label="Graficu" className="graficu-wordmark"><span aria-hidden="true">▥</span> graficu</div>
+      <h1>¿Tú qué piensas?</h1>
+      <p className="hub-intro">Responde una pregunta y descubre cómo la ven los demás.</p>
+
+      <nav className="mode-grid" aria-label="Modalidades de Graficu">
+        {modes.map(({ id, title, detail, mark }) => {
+          const path = id === "estudios"
+            ? preview ? "/estudios?prueba=1" : "/estudios"
+            : `/?vista=${id}${preview ? "&prueba=1" : ""}`;
+          return (
+            <Link key={id} to={path} className={`mode-card mode-card-${id}`}>
+              <span className="mode-mark" aria-hidden="true">{mark}</span>
+              <span className="mode-title">{title}</span>
+              <span className="mode-detail">{detail}</span>
+              {id === "daily" && <span className="daily-art" aria-hidden="true"><i /><i /><i /></span>}
+            </Link>
+          );
+        })}
       </nav>
-      <SwipeFeed key={daily ? "daily" : "home"} mode={daily ? "daily" : "home"} />
-    </div>
+    </main>
   );
 }

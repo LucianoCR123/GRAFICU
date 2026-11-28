@@ -29,7 +29,7 @@ export default function DailyRound({ polls }) {
       <div className="page daily-finish">
         <h1>Completaste Graficu Daily</h1>
         <p>Viste cómo respondió la comunidad en {round === 1 ? "una pregunta" : `${round} preguntas`}.</p>
-        <Link to="/">Explorar otras encuestas →</Link>
+        <Link to="/?vista=explorar">Explorar otras encuestas →</Link>
       </div>
     );
   }
@@ -37,7 +37,10 @@ export default function DailyRound({ polls }) {
   const poll = dailyPolls[round];
   return (
     <div className="daily-round">
-      <header className="daily-progress">Graficu Daily · {round + 1} de {dailyPolls.length}</header>
+      <header className="daily-progress">
+        <span>Pregunta {round + 1} de {dailyPolls.length}</span>
+        <progress value={round + 1} max={dailyPolls.length} aria-label="Progreso de la ronda" />
+      </header>
       <FeedCard key={poll.id} poll={poll} onRevealed={() => setRound(round + 1)} />
     </div>
   );

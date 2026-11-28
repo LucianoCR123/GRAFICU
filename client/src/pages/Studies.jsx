@@ -125,13 +125,16 @@ function StudiesRound({ preview }) {
   return (
     <main className="page studies-page">
       <header className="studies-header">
-        <Link to="/">Inicio</Link>
+        <Link to={preview ? "/?prueba=1" : "/"}>← Inicio</Link>
         <span className="badge">Tu voto vs. el estudio</span>
       </header>
       {preview && <p className="muted small">Modo de prueba. Tus respuestas se guardan en este navegador.</p>}
       {study ? (
         <>
-          <p className="muted small">Pregunta {index + 1} de {studies.length}</p>
+          <div className="study-progress">
+            <span>Pregunta {index + 1} de {studies.length}</span>
+            <progress value={index + 1} max={studies.length} aria-label="Progreso de la ronda" />
+          </div>
           <StudyRound key={study.id} study={study} preview={preview}
             onContinue={() => setIndex((value) => value + 1)} isLast={index + 1 === studies.length} />
         </>

@@ -3,9 +3,21 @@ import FeedCard from "./FeedCard";
 import DailyRound from "./DailyRound";
 import { api } from "../api";
 
-// mode: "home" (mas recientes) | "trending" (mas votadas en los ultimos 7 dias)
-// Sin filtro de categoria aqui a proposito — eso vive en la pestana
-// Categorias (con buscador). Este feed siempre mezcla todas las categorias.
+function closestPolls(polls) {
+  return polls
+    .filter((poll) => poll.totalVotes >= 10 && poll.options.length > 1)
+    .map((poll) => {
+      const percentages = poll.options.map(({ percent }) => percent);
+      if (!percentages.every(Number.isFinite)) return null;
+      const [first, second] = percentages.sort((a, b) => b - a);
+      return { poll, gap: first - second };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.gap - b.gap || b.poll.totalVotes - a.poll.totalVotes || a.poll.id.localeCompare(b.poll.id))
+    .slice(0, 12)
+    .map(({ poll }) => poll);
+}
+
 export default function SwipeFeed({ mode }) {
   const [polls, setPolls] = useState(null);
   const [error, setError] = useState("");
@@ -14,7 +26,7 @@ export default function SwipeFeed({ mode }) {
     setPolls(null);
     api
       .listPolls({ sort: mode === "trending" ? "trending" : undefined })
-      .then(setPolls)
+      .then((data) => setPolls(mode === "divididas" ? closestPolls(data) : data))
       .catch((err) => setError(err.message));
   }, [mode]);
 
@@ -36,7 +48,7 @@ export default function SwipeFeed({ mode }) {
 
       {polls && polls.length === 0 && (
         <div className="feed-card">
-          <div className="empty-state">Todavía no hay encuestas.</div>
+          <div className="empty-state">{mode === "divididas" ? "Aún no hay encuestas con al menos 10 votos." : "Todavía no hay encuestas."}</div>
         </div>
       )}
 

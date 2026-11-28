@@ -81,7 +81,7 @@ export default function FeedCard({ poll, onRevealed }) {
         </div>
       )}
 
-      <div className="feed-card-question">{poll.question}</div>
+      <h2 className="feed-card-question">{poll.question}</h2>
 
       {!hasVoted && !canVoteInline && (
         <ul className="poll-option-preview">
@@ -127,7 +127,6 @@ export default function FeedCard({ poll, onRevealed }) {
               className="option-row"
               disabled={voting}
               onClick={() => handleVote(o.id)}
-              style={{ textAlign: "left", background: "var(--surface)", color: "var(--text)" }}
             >
               {o.label}
             </button>
