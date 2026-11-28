@@ -1071,3 +1071,13 @@
 .age-discovery { overflow:auto; }
 .age-discovery .card { margin-top:1rem; }
 .age-discovery .viz-panel { margin:.8rem 0; }
+
+.age-discovery .age-selector {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: .65rem .3rem;
+  background: #f8faf7;
+}
+.age-stream { display: grid; gap: .85rem; }
+.age-stream .card { min-height: 10rem; margin: 0; }
