@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { useGuestPreview } from "../GuestPreview";
 import { AGE_BRACKETS } from "../constants";
 import { api } from "../api";
 import { useAuth } from "../AuthContext";
@@ -6,14 +8,15 @@ import { hasAudience } from "../audience";
 import ResultsChart from "../components/ResultsChart";
 
 export default function AgeDiscovery() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  const preview = useGuestPreview();
   const age = new Date().getFullYear() - user?.birthYear;
   const profileGroup = user?.birthYear && AGE_BRACKETS.find(range => {
     const [min, max] = range.replace("+", "").split("-").map(Number);
     return age >= min && age <= (max ?? Infinity);
   });
-  const [choice, choose] = useState("");
-  const group = choice || profileGroup || "";
+  const demo = !loading && !user && preview;
+  const group = profileGroup || (demo ? "25-34" : "");
   const [polls, setPolls] = useState([]);
   const [error, setError] = useState("");
   const [loaded, setLoaded] = useState(false);
@@ -28,9 +31,8 @@ export default function AgeDiscovery() {
     return () => { active = false; };
   }, []);
   return <section className="page age-discovery">
-    <label className="age-selector">Elige tu grupo de edad<select value={group} onChange={e => choose(e.target.value)}>
-      <option value="" disabled>Selecciona un rango</option>{AGE_BRACKETS.map(r => <option key={r} value={r}>{r} años</option>)}
-    </select></label>
+    {group ? <p className="age-selector"><strong>{demo ? "Perfil de demostración" : "Tu grupo"} · {group} años</strong></p>
+      : loading ? <p>Cargando perfil…</p> : <p><Link to={user ? "/perfil" : "/login"}>{user ? "Completa tu año de nacimiento" : "Entra con tu perfil"}</Link> para ver los resultados de tu edad.</p>}
     {error && <p role="alert">{error}</p>}
     {loaded && !polls.length && <p>Aún no hay preguntas disponibles.</p>}
     {group && <div className="age-stream" key={group}>
