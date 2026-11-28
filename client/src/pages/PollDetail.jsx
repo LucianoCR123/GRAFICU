@@ -6,6 +6,7 @@ import { labelFor, CATEGORIES, PROFILE_FIELD_PHRASES } from "../constants";
 import { describeAudience, hasAudience } from "../audience";
 import DemographicFilters from "../components/DemographicFilters";
 import ResultsChart from "../components/ResultsChart";
+import MajorityGuess, { MajorityGuessResult } from "../components/MajorityGuess";
 import CommentSection from "../components/CommentSection";
 
 export default function PollDetail() {
@@ -23,6 +24,8 @@ function PollDetailContent({ id }) {
   const [voting, setVoting] = useState(false);
   const [voteError, setVoteError] = useState("");
 
+  const [guess, setGuess] = useState(null);
+  const [awaitingGuess, setAwaitingGuess] = useState(false);
   const [showResults, setShowResults] = useState(false);
   const [results, setResults] = useState(null);
   const [resultsError, setResultsError] = useState("");
@@ -68,7 +71,8 @@ function PollDetailContent({ id }) {
     try {
       const vote = await api.vote(id, { optionId: selectedOption, counterOptionId: selectedCounter || undefined });
       setPoll((p) => ({ ...p, myVote: vote }));
-      setShowResults(true);
+      setAwaitingGuess(poll.totalVotes > 0);
+      setShowResults(poll.totalVotes === 0);
     } catch (err) {
       setVoteError(err.message);
     } finally {
@@ -211,7 +215,17 @@ function PollDetailContent({ id }) {
         </form>
       )}
 
-      {alreadyVoted && <p className="success">Ya votaste en esta encuesta.</p>}
+      {alreadyVoted && <p className="success">
+        Tu voto: {poll.options.find((option) => option.id === poll.myVote.optionId)?.label}
+      </p>}
+
+      {awaitingGuess && (
+        <MajorityGuess options={poll.options} onReveal={(prediction) => {
+          setGuess(prediction);
+          setAwaitingGuess(false);
+          setShowResults(true);
+        }} />
+      )}
 
       {!alreadyVoted && blockedByAudience && !missingField && !showResults && (
         <button className="secondary" onClick={() => setShowResults(true)} style={{ marginTop: "1rem" }}>
@@ -232,6 +246,12 @@ function PollDetailContent({ id }) {
 
           {results && (
             <>
+              {guess && <MajorityGuessResult
+                options={poll.options}
+                bucket={results.overall}
+                guess={guess}
+                myOptionId={poll.myVote.optionId}
+              />}
               <div className={results.filtered ? "result-groups result-groups-compared" : "result-groups"}>
                 {resultGroups.map(({ label, bucket }) => (
                   <section key={label} className="result-group" aria-label={label}>

@@ -5,12 +5,15 @@ import { useAuth } from "../AuthContext";
 import { labelFor, CATEGORIES, CATEGORY_EMOJI, PROFILE_FIELD_PHRASES } from "../constants";
 import { describeAudience, hasAudience } from "../audience";
 import ResultsChart from "./ResultsChart";
+import MajorityGuess, { MajorityGuessResult } from "./MajorityGuess";
 
-export default function FeedCard({ poll }) {
+export default function FeedCard({ poll, onRevealed }) {
   const { user } = useAuth();
   const [myVote, setMyVote] = useState(poll.myVote);
   const [voting, setVoting] = useState(false);
   const [voteError, setVoteError] = useState("");
+  const [guess, setGuess] = useState(null);
+  const [awaitingGuess, setAwaitingGuess] = useState(false);
   const [results, setResults] = useState(null);
   const [resultsError, setResultsError] = useState("");
   const [resultsAttempt, setResultsAttempt] = useState(0);
@@ -20,20 +23,21 @@ export default function FeedCard({ poll }) {
   const blockedByAudience = user && poll.canVote && !poll.canVote.ok;
   const canVoteInline = user && !poll.hasCounterQuestion && !missingField && !blockedByAudience;
   useEffect(() => {
-    if (!hasVoted) return;
+    if (!hasVoted || awaitingGuess) return;
     let active = true;
     api.getResults(poll.id).then(
       (data) => { if (active) setResults(data); },
       (err) => { if (active) setResultsError(err.message); },
     );
     return () => { active = false; };
-  }, [hasVoted, poll.id, resultsAttempt]);
+  }, [hasVoted, awaitingGuess, poll.id, resultsAttempt]);
 
   async function handleVote(optionId) {
     setVoteError("");
     setVoting(true);
     try {
       const vote = await api.vote(poll.id, { optionId });
+      setAwaitingGuess(poll.totalVotes > 0);
       setMyVote(vote);
     } catch (err) {
       setVoteError(err.message);
@@ -138,16 +142,29 @@ export default function FeedCard({ poll }) {
       {hasVoted && (
         <div>
           <p className="success">Tu voto: {poll.options.find((option) => option.id === myVote.optionId)?.label}</p>
-          {results ? (
-            <ResultsChart
-              compact
-              data={poll.options.map((option) => ({
-                id: option.id,
-                label: option.label,
-                percent: results.overall.percent[option.id] ?? 0,
-              }))}
-              totalVotes={results.overall.totalVotes}
-            />
+          {awaitingGuess ? (
+            <MajorityGuess options={poll.options} onReveal={(prediction) => {
+              setGuess(prediction);
+              setAwaitingGuess(false);
+            }} />
+          ) : results ? (
+            <>
+              {guess && <MajorityGuessResult
+                options={poll.options}
+                bucket={results.overall}
+                guess={guess}
+                myOptionId={myVote.optionId}
+              />}
+              <ResultsChart
+                compact
+                data={poll.options.map((option) => ({
+                  id: option.id,
+                  label: option.label,
+                  percent: results.overall.percent[option.id] ?? 0,
+                }))}
+                totalVotes={results.overall.totalVotes}
+              />
+            </>
           ) : resultsError ? (
             <div>
               <p className="error">{resultsError}</p>
@@ -161,10 +178,13 @@ export default function FeedCard({ poll }) {
           ) : (
             <p className="muted small" role="status">Cargando resultados...</p>
           )}
-          <div className="feed-card-footer">
+          {!awaitingGuess && <div className="feed-card-footer">
             {results && <span className="muted small">{results.overall.totalVotes} votos</span>}
             <Link to={`/encuestas/${poll.id}`} className="small">Comparar resultados →</Link>
-          </div>
+          </div>}
+          {onRevealed && results && (
+            <button type="button" onClick={onRevealed}>Continuar</button>
+          )}
         </div>
       )}
     </div>

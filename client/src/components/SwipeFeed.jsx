@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import FeedCard from "./FeedCard";
+import DailyRound from "./DailyRound";
 import { api } from "../api";
 
 // mode: "home" (mas recientes) | "trending" (mas votadas en los ultimos 7 dias)
@@ -16,6 +17,8 @@ export default function SwipeFeed({ mode }) {
       .then(setPolls)
       .catch((err) => setError(err.message));
   }, [mode]);
+
+  if (mode === "daily" && polls) return <DailyRound polls={polls} />;
 
   return (
     <div className="swipe-feed-scroll">
