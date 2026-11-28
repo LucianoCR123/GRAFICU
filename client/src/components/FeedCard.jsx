@@ -17,6 +17,11 @@ export default function FeedCard({ poll }) {
   const missingField = poll.requiredProfileField && user && !user[poll.requiredProfileField];
   const blockedByAudience = user && poll.canVote && !poll.canVote.ok;
   const canVoteInline = user && !poll.hasCounterQuestion && !missingField && !blockedByAudience;
+  // Si falta completar un campo requerido, el resultado tambien queda
+  // escondido como incentivo (ver resultados = participar). Para "no
+  // logueado" y "bloqueado por audiencia" si se deja ver, es la curiosidad
+  // que invita a crear cuenta o a enterarse de para quien es.
+  const showBlurPreview = !hasVoted && !missingField && poll.totalVotes > 0;
 
   useEffect(() => {
     if (!hasVoted) return;
@@ -72,6 +77,19 @@ export default function FeedCard({ poll }) {
 
       <div className="feed-card-question">{poll.question}</div>
 
+      {showBlurPreview && (
+        <div className="feed-card-blur-preview">
+          <span className="feed-card-blur-label">👀 Así va la gente</span>
+          <div className="feed-card-blur-preview-chart">
+            <ResultsChart
+              compact
+              data={poll.options.map((o) => ({ id: o.id, label: o.label, percent: o.percent ?? 0 }))}
+              totalVotes={poll.totalVotes}
+            />
+          </div>
+        </div>
+      )}
+
       {!hasVoted && !user && (
         <div className="vote-locked-banner">
           <p className="muted small">Inicia sesión para votar.</p>
@@ -90,9 +108,10 @@ export default function FeedCard({ poll }) {
       )}
 
       {!hasVoted && user && !blockedByAudience && missingField && (
-        <div className="vote-locked-banner">
-          <p className="muted small">
-            Agrega {PROFILE_FIELD_PHRASES[poll.requiredProfileField]} en tu perfil para participar.
+        <div className="vote-locked-banner-full">
+          <p className="small">
+            🔒 Vota para ver los resultados. Necesitamos {PROFILE_FIELD_PHRASES[poll.requiredProfileField]}{" "}
+            en tu perfil para participar — es anónimo, nunca vendemos tu información.
           </p>
           <Link to="/perfil">
             <button type="button">Ir a perfil</button>

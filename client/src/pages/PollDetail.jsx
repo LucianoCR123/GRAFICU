@@ -123,13 +123,17 @@ export default function PollDetail() {
       )}
 
       {!alreadyVoted && !blockedByAudience && missingField && (
-        <div className="card vote-locked-banner">
+        <div className="card vote-locked-banner-full">
+          <p>
+            🔒 Tienes que participar para ver los resultados. Para participar en esta encuesta
+            necesitamos que agregues {PROFILE_FIELD_PHRASES[poll.requiredProfileField]} a tu perfil.
+          </p>
           <p className="muted small">
-            Agrega {PROFILE_FIELD_PHRASES[poll.requiredProfileField]} en tu perfil para participar en
-            esta encuesta.
+            Recuerda que todo es anónimo: nadie ve tu información y no la vendemos ni la compartimos con
+            nadie. Solo se usa de forma agrupada para mostrar estos resultados.
           </p>
           <Link to="/perfil">
-            <button type="button">Ir a perfil</button>
+            <button type="button">Completar mi perfil</button>
           </Link>
         </div>
       )}
@@ -196,13 +200,13 @@ export default function PollDetail() {
 
       {alreadyVoted && <p className="success">Ya votaste en esta encuesta.</p>}
 
-      {!showResults && (
+      {(alreadyVoted || !missingField) && !showResults && (
         <button className="secondary" onClick={() => setShowResults(true)} style={{ marginTop: "1rem" }}>
           Ver resultados
         </button>
       )}
 
-      {showResults && (
+      {(alreadyVoted || !missingField) && showResults && (
         <div style={{ marginTop: "1.6rem" }}>
           <div className="results-header">
             <h2 style={{ margin: 0 }}>Resultados</h2>

@@ -9,6 +9,7 @@ export const CATEGORIES = [
   { value: "videogames", label: "Videojuegos" },
   { value: "sexuality", label: "Sexualidad" },
   { value: "entertainment", label: "Entretenimiento" },
+  { value: "relatable", label: "Identificado" },
 ];
 
 export const GENDERS = [
@@ -67,6 +68,7 @@ export const CATEGORY_EMOJI = {
   videogames: "🎮",
   sexuality: "🔥",
   entertainment: "🍿",
+  relatable: "🫠",
 };
 
 export function labelFor(list, value) {

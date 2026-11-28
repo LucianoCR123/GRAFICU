@@ -225,6 +225,45 @@
   margin-top: 0.4rem;
 }
 
+/* Vista previa borrosa: insinua el resultado antes de votar, para generar
+   curiosidad (inspirado en BeReal "borroso hasta que actuas" + Kahoot/Slido
+   barras "en vivo"). Nunca es exacta a proposito — exacta solo al votar. */
+.feed-card-blur-preview {
+  position: relative;
+  background: var(--surface-alt);
+  border-radius: var(--radius-md);
+  padding: 1.6rem 0.8rem 0.4rem;
+  overflow: hidden;
+}
+
+.feed-card-blur-label {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.7rem;
+  z-index: 1;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+.feed-card-blur-preview-chart {
+  filter: blur(7px);
+  pointer-events: none;
+  user-select: none;
+  animation: preview-breathe 2.6s ease-in-out infinite;
+}
+
+@keyframes preview-breathe {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+
 .badge {
   display: inline-block;
   padding: 0.15rem 0.6rem;
@@ -475,6 +514,23 @@
   border-radius: var(--radius-md);
   padding: 0.9rem 1.1rem;
   margin-top: 1rem;
+}
+
+/* Variante apilada: cuando ademas del CTA hay que explicar el candado de
+   "participa para ver resultados" + el disclaimer de privacidad. */
+.vote-locked-banner-full {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  align-items: flex-start;
+  background: var(--surface-alt);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.1rem;
+  margin-top: 1rem;
+}
+
+.vote-locked-banner-full p {
+  margin: 0;
 }
 
 /* Results */

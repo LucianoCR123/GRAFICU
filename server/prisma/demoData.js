@@ -172,6 +172,31 @@ function optionWeights(question, options, user) {
   } else if (q.includes("virginidad")) {
     if (young) bump("15-17", 18);
     bump("18-21", 22);
+    // --- Identificado: el chiste es que "sí, a mi tambien" gana siempre ---
+  } else if (q.includes("no viste a alguien conocido")) {
+    bump("sí, todo el tiempo", 35);
+  } else if (q.includes("discusiones imaginarias en la ducha")) {
+    bump("sí, constantemente", 30);
+    bump("a veces", 15);
+  } else if (q.includes("tu vida es una película")) {
+    bump("sí, soy el protagonista", 32);
+  } else if (q.includes("perfiles viejos de un ex")) {
+    bump("sí, lo admito", 25);
+    bump("de vez en cuando", 15);
+  } else if (q.includes("reído solo en la calle")) {
+    bump("sí, todo el tiempo", 38);
+  } else if (q.includes("entendiste un chiste")) {
+    bump("sí, seguido", 30);
+    bump("a veces", 15);
+  } else if (q.includes("like por accidente")) {
+    bump("sí, pánico total", 28);
+    bump("todavía no, pero le tengo miedo a eso", 20);
+  } else if (q.includes("hablas con tu mascota")) {
+    bump("sí, todos los días", 40);
+  } else if (q.includes("cancelas un plan")) {
+    bump("sí, siempre", 35);
+  } else if (q.includes("canción completa en un idioma")) {
+    bump("más o menos, invento partes", 30);
   }
 
   // Un poco de ruido para que no quede todo demasiado limpio.

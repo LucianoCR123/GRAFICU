@@ -9,7 +9,19 @@ import { generateShareCode } from "../utils/shareCode.js";
 
 const router = Router();
 
+// Shuffle Fisher-Yates — usado para que el feed de Inicio salga en un
+// orden distinto cada vez, en vez de siempre por fecha de creacion.
+function shuffle(array) {
+  const result = [...array];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
 function serializePoll(poll, { myVote, canVote } = {}) {
+  const totalVotes = poll._count.votes;
   return {
     id: poll.id,
     category: poll.category,
@@ -17,9 +29,16 @@ function serializePoll(poll, { myVote, canVote } = {}) {
     counterQuestion: poll.counterQuestion,
     requiredProfileField: poll.requiredProfileField,
     hasCounterQuestion: Boolean(poll.counterQuestion),
-    totalVotes: poll._count.votes,
+    totalVotes,
     createdAt: poll.createdAt,
-    options: poll.options.map((o) => ({ id: o.id, label: o.label })),
+    // percent: aproximado al momento en que cargo el feed, solo para la
+    // vista previa borrosa antes de votar. Los resultados reales (con
+    // filtros demograficos) siguen viniendo de GET /:id/results.
+    options: poll.options.map((o) => ({
+      id: o.id,
+      label: o.label,
+      percent: totalVotes ? Math.round((o._count.votesAsMain / totalVotes) * 1000) / 10 : 0,
+    })),
     myVote: myVote ?? null,
     status: poll.status,
     shareCode: poll.shareCode,
@@ -47,7 +66,7 @@ router.get("/", attachUserIfPresent, async (req, res) => {
     where,
     orderBy: { createdAt: "desc" },
     include: {
-      options: { orderBy: { sortOrder: "asc" } },
+      options: { orderBy: { sortOrder: "asc" }, include: { _count: { select: { votesAsMain: true } } } },
       case: true,
       _count: { select: { votes: true } },
     },
@@ -69,6 +88,17 @@ router.get("/", attachUserIfPresent, async (req, res) => {
     });
     const trendCount = Object.fromEntries(recentVotes.map((v) => [v.pollId, v._count]));
     polls.sort((a, b) => (trendCount[b.id] || 0) - (trendCount[a.id] || 0));
+  } else if (!category && !search) {
+    // Feed de Inicio: orden aleatorio en cada visita (no siempre lo mismo
+    // por createdAt), con una encuesta de sexualidad siempre de primera —
+    // es la que mas engancha. Categorias/busqueda y Tendencias mantienen
+    // su propio orden intencional (no entran por el !category && !search).
+    polls = shuffle(polls);
+    const sexIndex = polls.findIndex((p) => p.category === "sexuality");
+    if (sexIndex > 0) {
+      const [sexPoll] = polls.splice(sexIndex, 1);
+      polls.unshift(sexPoll);
+    }
   }
 
   let myVotes = {};
@@ -113,7 +143,7 @@ router.get("/mine/created", requireAuth, async (req, res) => {
     where: { createdById: req.user.id },
     orderBy: { createdAt: "desc" },
     include: {
-      options: { orderBy: { sortOrder: "asc" } },
+      options: { orderBy: { sortOrder: "asc" }, include: { _count: { select: { votesAsMain: true } } } },
       case: true,
       _count: { select: { votes: true } },
     },
@@ -199,7 +229,7 @@ router.get("/:id", attachUserIfPresent, async (req, res) => {
   const poll = await prisma.poll.findUnique({
     where: { id: req.params.id },
     include: {
-      options: { orderBy: { sortOrder: "asc" } },
+      options: { orderBy: { sortOrder: "asc" }, include: { _count: { select: { votesAsMain: true } } } },
       case: true,
       _count: { select: { votes: true } },
     },

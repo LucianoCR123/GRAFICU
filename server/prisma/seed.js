@@ -169,6 +169,57 @@ const POLLS = [
     question: "¿Cuál reality show es el más adictivo?",
     options: ["La Isla de las Tentaciones", "Love Island", "Gran Hermano", "No veo realities"],
   },
+  // --- Identificado: cosas que uno cree que solo le pasan a uno ---
+  {
+    category: "relatable",
+    question: "¿Finges que no viste a alguien conocido para no tener que saludar?",
+    options: ["Sí, todo el tiempo", "A veces", "Nunca"],
+  },
+  {
+    category: "relatable",
+    question: "¿Practicas conversaciones o discusiones imaginarias en la ducha?",
+    options: ["Sí, constantemente", "A veces", "Nunca"],
+  },
+  {
+    category: "relatable",
+    question: "¿Te imaginas que tu vida es una película cuando escuchas música caminando?",
+    options: ["Sí, soy el protagonista", "A veces", "No, qué vergüenza"],
+  },
+  {
+    category: "relatable",
+    question: "¿Revisas perfiles viejos de un ex o de alguien que te gustó?",
+    options: ["Sí, lo admito", "De vez en cuando", "No, ya superé eso"],
+  },
+  {
+    category: "relatable",
+    question: "¿Te has reído solo en la calle recordando algo random?",
+    options: ["Sí, todo el tiempo", "Alguna vez", "Nunca"],
+  },
+  {
+    category: "relatable",
+    question: "¿Finges que entendiste un chiste o una referencia para no quedar mal?",
+    options: ["Sí, seguido", "A veces", "No, siempre pregunto"],
+  },
+  {
+    category: "relatable",
+    question: "¿Le has dado like por accidente a una foto súper vieja de alguien y entraste en pánico?",
+    options: ["Sí, pánico total", "Todavía no, pero le tengo miedo a eso", "Nunca me ha pasado"],
+  },
+  {
+    category: "relatable",
+    question: "¿Hablas con tu mascota (o tus plantas) como si te fueran a responder?",
+    options: ["Sí, todos los días", "A veces", "No"],
+  },
+  {
+    category: "relatable",
+    question: "¿Cancelas un plan y sientes un alivio enorme apenas lo haces?",
+    options: ["Sí, siempre", "A veces", "No, me encanta salir"],
+  },
+  {
+    category: "relatable",
+    question: "¿Te sabes de memoria una canción completa en un idioma que no hablas?",
+    options: ["Sí, perfecto", "Más o menos, invento partes", "No"],
+  },
 ];
 
 const CASES = {
