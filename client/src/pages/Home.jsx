@@ -10,6 +10,7 @@ export default function Home() {
       <nav className="home-view-nav" aria-label="Encuestas de inicio">
         <Link to="/" aria-current={daily ? undefined : "page"}>Explorar</Link>
         <Link to="/?vista=daily" aria-current={daily ? "page" : undefined}>Graficu Daily</Link>
+        <Link to="/estudios">Estudios</Link>
       </nav>
       <SwipeFeed key={daily ? "daily" : "home"} mode={daily ? "daily" : "home"} />
     </div>

@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../AuthContext";
 
 export default function Login() {
   const { setUser } = useAuth();
   const navigate = useNavigate();
+  const { state } = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -18,7 +19,7 @@ export default function Login() {
     try {
       const user = await api.login({ email, password });
       setUser(user);
-      navigate("/");
+      navigate(state?.from === "/estudios" ? "/estudios" : "/");
     } catch (err) {
       setError(err.message);
     } finally {

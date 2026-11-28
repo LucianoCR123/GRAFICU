@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import BottomNav from "./components/BottomNav";
 import { RequireAuth } from "./components/RouteGuards";
 import Home from "./pages/Home";
+import Studies from "./pages/Studies";
 import Categories from "./pages/Categories";
 import CreatePoll from "./pages/CreatePoll";
 import Trending from "./pages/Trending";
@@ -19,6 +20,7 @@ export default function ConsumerShell() {
       <div className="app-content">
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/estudios" element={<Studies />} />
           <Route path="/categorias" element={<Categories />} />
           <Route
             path="/crear"

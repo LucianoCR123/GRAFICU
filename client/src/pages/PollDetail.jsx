@@ -7,6 +7,8 @@ import { describeAudience, hasAudience } from "../audience";
 import DemographicFilters from "../components/DemographicFilters";
 import ResultsChart from "../components/ResultsChart";
 import MajorityGuess, { MajorityGuessResult } from "../components/MajorityGuess";
+import StudyResults from "../components/StudyResults";
+import { studyForPoll } from "../studies";
 import CommentSection from "../components/CommentSection";
 
 export default function PollDetail() {
@@ -16,6 +18,7 @@ export default function PollDetail() {
 
 function PollDetailContent({ id }) {
   const { user } = useAuth();
+  const study = studyForPoll(id);
 
   const [poll, setPoll] = useState(null);
   const [error, setError] = useState("");
@@ -71,8 +74,9 @@ function PollDetailContent({ id }) {
     try {
       const vote = await api.vote(id, { optionId: selectedOption, counterOptionId: selectedCounter || undefined });
       setPoll((p) => ({ ...p, myVote: vote }));
-      setAwaitingGuess(poll.totalVotes > 0);
-      setShowResults(poll.totalVotes === 0);
+      const canGuess = Boolean(study) || poll.totalVotes > 0;
+      setAwaitingGuess(canGuess);
+      setShowResults(!canGuess);
     } catch (err) {
       setVoteError(err.message);
     } finally {
@@ -220,7 +224,9 @@ function PollDetailContent({ id }) {
       </p>}
 
       {awaitingGuess && (
-        <MajorityGuess options={poll.options} onReveal={(prediction) => {
+        <MajorityGuess options={poll.options}
+          question={study ? "¿Qué opción crees que quedó primera en la encuesta de YouGov?" : undefined}
+          onReveal={(prediction) => {
           setGuess(prediction);
           setAwaitingGuess(false);
           setShowResults(true);
@@ -246,13 +252,14 @@ function PollDetailContent({ id }) {
 
           {results && (
             <>
-              {guess && <MajorityGuessResult
+              {guess && !study && <MajorityGuessResult
                 options={poll.options}
                 bucket={results.overall}
                 guess={guess}
                 myOptionId={poll.myVote.optionId}
               />}
-              <div className={results.filtered ? "result-groups result-groups-compared" : "result-groups"}>
+              {study && <StudyResults study={study} community={results.overall} guess={guess} />}
+              {(!study || results.filtered) && <div className={results.filtered ? "result-groups result-groups-compared" : "result-groups"}>
                 {resultGroups.map(({ label, bucket }) => (
                   <section key={label} className="result-group" aria-label={label}>
                     <h3>{label} · {bucket.totalVotes} {bucket.totalVotes === 1 ? "voto" : "votos"}</h3>
@@ -267,7 +274,7 @@ function PollDetailContent({ id }) {
                     />
                   </section>
                 ))}
-              </div>
+              </div>}
 
               {results.crosstab && !results.filtered && (
                 <div className="crosstab-stat">

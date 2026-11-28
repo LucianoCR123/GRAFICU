@@ -1,8 +1,8 @@
-export default function MajorityGuess({ options, onReveal }) {
+export default function MajorityGuess({ options, onReveal, question = "¿Cuál crees que fue la opción más votada por los demás?" }) {
   return (
     <div className="majority-guess" role="group" aria-label="Adivina la mayoría">
       <span className="badge">Adivina la mayoría</span>
-      <p>¿Cuál crees que fue la opción más votada por los demás?</p>
+      <p>{question}</p>
       <div className="option-list">
         {options.map((option) => (
           <button key={option.id} type="button" className="secondary" onClick={() => onReveal(option.id)}>

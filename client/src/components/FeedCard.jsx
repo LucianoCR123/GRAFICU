@@ -4,11 +4,14 @@ import { api } from "../api";
 import { useAuth } from "../AuthContext";
 import { labelFor, CATEGORIES, CATEGORY_EMOJI, PROFILE_FIELD_PHRASES } from "../constants";
 import { describeAudience, hasAudience } from "../audience";
+import { studyForPoll } from "../studies";
+import StudyResults from "./StudyResults";
 import ResultsChart from "./ResultsChart";
 import MajorityGuess, { MajorityGuessResult } from "./MajorityGuess";
 
 export default function FeedCard({ poll, onRevealed }) {
   const { user } = useAuth();
+  const study = studyForPoll(poll.id);
   const [myVote, setMyVote] = useState(poll.myVote);
   const [voting, setVoting] = useState(false);
   const [voteError, setVoteError] = useState("");
@@ -37,7 +40,7 @@ export default function FeedCard({ poll, onRevealed }) {
     setVoting(true);
     try {
       const vote = await api.vote(poll.id, { optionId });
-      setAwaitingGuess(poll.totalVotes > 0);
+      setAwaitingGuess(Boolean(study) || poll.totalVotes > 0);
       setMyVote(vote);
     } catch (err) {
       setVoteError(err.message);
@@ -55,6 +58,7 @@ export default function FeedCard({ poll, onRevealed }) {
       <div className="feed-card-badges">
         <span className="badge">{labelFor(CATEGORIES, poll.category)}</span>
         {poll.hasCounterQuestion && <span className="badge badge-counter">Pregunta de control</span>}
+        {study && <span className="badge">Tu voto vs. el estudio</span>}
         {poll.case && <span className="badge badge-case">Caso</span>}
         {hasAudience(poll.audience) && (
           <span className="badge badge-audience">{describeAudience(poll.audience)}</span>
@@ -143,10 +147,14 @@ export default function FeedCard({ poll, onRevealed }) {
         <div>
           <p className="success">Tu voto: {poll.options.find((option) => option.id === myVote.optionId)?.label}</p>
           {awaitingGuess ? (
-            <MajorityGuess options={poll.options} onReveal={(prediction) => {
+            <MajorityGuess options={poll.options}
+              question={study ? "¿Qué opción crees que quedó primera en la encuesta de YouGov?" : undefined}
+              onReveal={(prediction) => {
               setGuess(prediction);
               setAwaitingGuess(false);
             }} />
+          ) : results && study ? (
+            <StudyResults study={study} community={results.overall} guess={guess} />
           ) : results ? (
             <>
               {guess && <MajorityGuessResult
