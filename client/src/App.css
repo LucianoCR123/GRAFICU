@@ -228,30 +228,27 @@
 /* Vista previa borrosa: insinua el resultado antes de votar, para generar
    curiosidad (inspirado en BeReal "borroso hasta que actuas" + Kahoot/Slido
    barras "en vivo"). Nunca es exacta a proposito — exacta solo al votar. */
-.feed-card-blur-preview {
-  position: relative;
-  background: var(--surface-alt);
-  border-radius: var(--radius-md);
-  padding: 1.6rem 0.8rem 0.4rem;
-  overflow: hidden;
+.poll-option-preview {
+  margin: 0.75rem 0;
+  padding-inline-start: 1.25rem;
 }
 
-.feed-card-blur-label {
-  position: absolute;
-  top: 0.5rem;
-  left: 0.7rem;
-  z-index: 1;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  letter-spacing: 0.01em;
+.result-groups {
+  display: grid;
+  gap: 1rem;
 }
 
-.feed-card-blur-preview-chart {
-  filter: blur(7px);
-  pointer-events: none;
-  user-select: none;
-  animation: preview-breathe 2.6s ease-in-out infinite;
+.result-groups-compared {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+
+.result-group {
+  min-width: 0;
+}
+
+.result-group h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
 }
 
 @keyframes preview-breathe {

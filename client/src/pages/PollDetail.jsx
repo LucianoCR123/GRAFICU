@@ -10,6 +10,10 @@ import CommentSection from "../components/CommentSection";
 
 export default function PollDetail() {
   const { id } = useParams();
+  return <PollDetailContent key={id} id={id} />;
+}
+
+function PollDetailContent({ id }) {
   const { user } = useAuth();
 
   const [poll, setPoll] = useState(null);
@@ -25,25 +29,28 @@ export default function PollDetail() {
   const [filters, setFilters] = useState({ country: "", gender: "", ageBracket: "" });
 
   useEffect(() => {
-    setPoll(null);
-    setResults(null);
-    setShowResults(false);
-    api
-      .getPoll(id)
-      .then((p) => {
-        setPoll(p);
-        if (p.myVote) setShowResults(true);
-      })
-      .catch((err) => setError(err.message));
+    let active = true;
+    api.getPoll(id).then(
+      (data) => {
+        if (!active) return;
+        setPoll(data);
+        setShowResults(Boolean(data.myVote));
+      },
+      (err) => { if (active) setError(err.message); },
+    );
+    return () => { active = false; };
   }, [id]);
 
   useEffect(() => {
     if (!showResults) return;
+    let active = true;
     setResults(null);
-    api
-      .getResults(id, filters)
-      .then(setResults)
-      .catch((err) => setResultsError(err.message));
+    setResultsError("");
+    api.getResults(id, filters).then(
+      (data) => { if (active) setResults(data); },
+      (err) => { if (active) setResultsError(err.message); },
+    );
+    return () => { active = false; };
   }, [id, showResults, filters]);
 
   async function handleVote(e) {
@@ -73,6 +80,12 @@ export default function PollDetail() {
   if (!poll) return <div className="page muted">Cargando...</div>;
 
   const alreadyVoted = Boolean(poll.myVote);
+  const resultGroups = results
+    ? [
+        { label: "Global", bucket: results.overall },
+        ...(results.filtered ? [{ label: "Grupo filtrado", bucket: results.filtered }] : []),
+      ]
+    : [];
   const missingField = poll.requiredProfileField && user && !user[poll.requiredProfileField];
   const blockedByAudience = user && poll.canVote && !poll.canVote.ok;
 
@@ -200,7 +213,7 @@ export default function PollDetail() {
 
       {alreadyVoted && <p className="success">Ya votaste en esta encuesta.</p>}
 
-      {(alreadyVoted || !missingField) && !showResults && (
+      {!alreadyVoted && blockedByAudience && !missingField && !showResults && (
         <button className="secondary" onClick={() => setShowResults(true)} style={{ marginTop: "1rem" }}>
           Ver resultados
         </button>
@@ -210,7 +223,6 @@ export default function PollDetail() {
         <div style={{ marginTop: "1.6rem" }}>
           <div className="results-header">
             <h2 style={{ margin: 0 }}>Resultados</h2>
-            {results && <span className="muted small">{results.totalVotes} votos totales</span>}
           </div>
 
           <DemographicFilters filters={filters} onChange={setFilters} />
@@ -220,16 +232,24 @@ export default function PollDetail() {
 
           {results && (
             <>
-              <ResultsChart
-                data={poll.options.map((o) => ({
-                  id: o.id,
-                  label: o.label,
-                  percent: (results.filtered ?? results.overall).percent[o.id] ?? 0,
-                }))}
-                totalVotes={(results.filtered ?? results.overall).totalVotes}
-              />
+              <div className={results.filtered ? "result-groups result-groups-compared" : "result-groups"}>
+                {resultGroups.map(({ label, bucket }) => (
+                  <section key={label} className="result-group" aria-label={label}>
+                    <h3>{label} · {bucket.totalVotes} {bucket.totalVotes === 1 ? "voto" : "votos"}</h3>
+                    <ResultsChart
+                      compact={Boolean(results.filtered)}
+                      data={poll.options.map((option) => ({
+                        id: option.id,
+                        label: option.label,
+                        percent: bucket.percent[option.id] ?? 0,
+                      }))}
+                      totalVotes={bucket.totalVotes}
+                    />
+                  </section>
+                ))}
+              </div>
 
-              {results.crosstab && (
+              {results.crosstab && !results.filtered && (
                 <div className="crosstab-stat">
                   <span className="big-number">{results.crosstab.consistencyRate}%</span>
                   <p className="muted small" style={{ margin: 0 }}>

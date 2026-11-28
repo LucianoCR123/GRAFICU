@@ -89,15 +89,15 @@ router.get("/", attachUserIfPresent, async (req, res) => {
     const trendCount = Object.fromEntries(recentVotes.map((v) => [v.pollId, v._count]));
     polls.sort((a, b) => (trendCount[b.id] || 0) - (trendCount[a.id] || 0));
   } else if (!category && !search) {
-    // Feed de Inicio: orden aleatorio en cada visita (no siempre lo mismo
-    // por createdAt), con una encuesta de sexualidad siempre de primera —
-    // es la que mas engancha. Categorias/busqueda y Tendencias mantienen
-    // su propio orden intencional (no entran por el !category && !search).
     polls = shuffle(polls);
-    const sexIndex = polls.findIndex((p) => p.category === "sexuality");
-    if (sexIndex > 0) {
-      const [sexPoll] = polls.splice(sexIndex, 1);
-      polls.unshift(sexPoll);
+    // Abre con una pregunta cotidiana que se pueda responder sin completar el perfil.
+    const openerIndex = polls.findIndex((poll) =>
+      poll.category === "relatable" && !poll.requiredProfileField && !poll.counterQuestion && !poll.caseId
+      && (!poll.audience || Object.keys(poll.audience).length === 0)
+    );
+    if (openerIndex > 0) {
+      const [opener] = polls.splice(openerIndex, 1);
+      polls.unshift(opener);
     }
   }
 

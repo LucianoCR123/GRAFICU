@@ -12,24 +12,22 @@ export default function FeedCard({ poll }) {
   const [voting, setVoting] = useState(false);
   const [voteError, setVoteError] = useState("");
   const [results, setResults] = useState(null);
+  const [resultsError, setResultsError] = useState("");
+  const [resultsAttempt, setResultsAttempt] = useState(0);
 
   const hasVoted = Boolean(myVote);
   const missingField = poll.requiredProfileField && user && !user[poll.requiredProfileField];
   const blockedByAudience = user && poll.canVote && !poll.canVote.ok;
   const canVoteInline = user && !poll.hasCounterQuestion && !missingField && !blockedByAudience;
-  // Si falta completar un campo requerido, el resultado tambien queda
-  // escondido como incentivo (ver resultados = participar). Para "no
-  // logueado" y "bloqueado por audiencia" si se deja ver, es la curiosidad
-  // que invita a crear cuenta o a enterarse de para quien es.
-  const showBlurPreview = !hasVoted && !missingField && poll.totalVotes > 0;
-
   useEffect(() => {
     if (!hasVoted) return;
-    api
-      .getResults(poll.id)
-      .then(setResults)
-      .catch(() => {});
-  }, [hasVoted, poll.id]);
+    let active = true;
+    api.getResults(poll.id).then(
+      (data) => { if (active) setResults(data); },
+      (err) => { if (active) setResultsError(err.message); },
+    );
+    return () => { active = false; };
+  }, [hasVoted, poll.id, resultsAttempt]);
 
   async function handleVote(optionId) {
     setVoteError("");
@@ -77,17 +75,10 @@ export default function FeedCard({ poll }) {
 
       <div className="feed-card-question">{poll.question}</div>
 
-      {showBlurPreview && (
-        <div className="feed-card-blur-preview">
-          <span className="feed-card-blur-label">👀 Así va la gente</span>
-          <div className="feed-card-blur-preview-chart">
-            <ResultsChart
-              compact
-              data={poll.options.map((o) => ({ id: o.id, label: o.label, percent: o.percent ?? 0 }))}
-              totalVotes={poll.totalVotes}
-            />
-          </div>
-        </div>
+      {!hasVoted && !canVoteInline && (
+        <ul className="poll-option-preview">
+          {poll.options.map((option) => <li key={option.id}>{option.label}</li>)}
+        </ul>
       )}
 
       {!hasVoted && !user && (
@@ -146,20 +137,33 @@ export default function FeedCard({ poll }) {
 
       {hasVoted && (
         <div>
-          <ResultsChart
-            compact
-            data={poll.options.map((o) => ({
-              id: o.id,
-              label: o.label,
-              percent: results?.overall.percent[o.id] ?? 0,
-            }))}
-            totalVotes={results?.totalVotes ?? poll.totalVotes}
-          />
+          <p className="success">Tu voto: {poll.options.find((option) => option.id === myVote.optionId)?.label}</p>
+          {results ? (
+            <ResultsChart
+              compact
+              data={poll.options.map((option) => ({
+                id: option.id,
+                label: option.label,
+                percent: results.overall.percent[option.id] ?? 0,
+              }))}
+              totalVotes={results.overall.totalVotes}
+            />
+          ) : resultsError ? (
+            <div>
+              <p className="error">{resultsError}</p>
+              <button type="button" className="secondary" onClick={() => {
+                setResultsError("");
+                setResultsAttempt((attempt) => attempt + 1);
+              }}>
+                Reintentar
+              </button>
+            </div>
+          ) : (
+            <p className="muted small" role="status">Cargando resultados...</p>
+          )}
           <div className="feed-card-footer">
-            <span className="muted small">{results?.totalVotes ?? poll.totalVotes} votos</span>
-            <Link to={`/encuestas/${poll.id}`} className="small">
-              Ver detalle completo →
-            </Link>
+            {results && <span className="muted small">{results.overall.totalVotes} votos</span>}
+            <Link to={`/encuestas/${poll.id}`} className="small">Comparar resultados →</Link>
           </div>
         </div>
       )}

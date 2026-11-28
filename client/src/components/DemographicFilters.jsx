@@ -8,7 +8,7 @@ export default function DemographicFilters({ filters, onChange }) {
 
   return (
     <div className="filters-row">
-      <select value={filters.country} onChange={(e) => update("country", e.target.value)}>
+      <select aria-label="País" value={filters.country} onChange={(e) => update("country", e.target.value)}>
         <option value="">Todos los países</option>
         {COUNTRIES.map((c) => (
           <option key={c.code} value={c.code}>
@@ -16,7 +16,7 @@ export default function DemographicFilters({ filters, onChange }) {
           </option>
         ))}
       </select>
-      <select value={filters.gender} onChange={(e) => update("gender", e.target.value)}>
+      <select aria-label="Género" value={filters.gender} onChange={(e) => update("gender", e.target.value)}>
         <option value="">Todos los géneros</option>
         {GENDERS.map((g) => (
           <option key={g.value} value={g.value}>
@@ -24,7 +24,7 @@ export default function DemographicFilters({ filters, onChange }) {
           </option>
         ))}
       </select>
-      <select value={filters.ageBracket} onChange={(e) => update("ageBracket", e.target.value)}>
+      <select aria-label="Edad" value={filters.ageBracket} onChange={(e) => update("ageBracket", e.target.value)}>
         <option value="">Todas las edades</option>
         {AGE_BRACKETS.map((b) => (
           <option key={b} value={b}>
