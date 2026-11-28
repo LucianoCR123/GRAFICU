@@ -1,3 +1,5 @@
+import ResultsChart from "./ResultsChart";
+
 const formatNumber = new Intl.NumberFormat("es-CO");
 
 export default function StudyResults({ study, community, myOptionId, guess, preview = false }) {
@@ -18,6 +20,7 @@ export default function StudyResults({ study, community, myOptionId, guess, prev
       <p className="study-source muted">
         YouGov · {formatNumber.format(study.sample)} adultos de EE. UU. · {study.date}
       </p>
+      <ResultsChart data={study.options} totalVotes={study.sample} initialView="Anillo" />
       <table className="study-table">
         <thead>
           <tr>
