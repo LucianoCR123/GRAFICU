@@ -1,5 +1,21 @@
 export const studies = [
   {
+    id: "pew-reading-2025", source: "Pew Research Center",
+    question: "En los últimos 12 meses, ¿leíste o escuchaste al menos parte de un libro?",
+    date: "6–16 de octubre de 2025", sample: 8046,
+    url: "https://www.pewresearch.org/wp-content/uploads/sites/20/2026/04/S_26.04.09_books_topline.pdf",
+    options: [["Sí", 75], ["Ninguno", 25]],
+    note: "Pregunta adaptada a dos opciones. La fuente agrupa las respuestas por número de libros e incluye audiolibros. Menos del 0,5 % no respondió.",
+  },
+  {
+    id: "gallup-season-2005", source: "Gallup",
+    question: "¿Cuál es tu estación favorita del año?",
+    date: "6–8 de junio de 2005", sample: 1002,
+    url: "https://news.gallup.com/poll/16939/Most-Popular-Season-Coming-End.aspx",
+    options: [["Primavera", 36], ["Otoño", 27], ["Verano", 25], ["Invierno", 11], ["Sin opinión", 1]],
+    note: "Archivo histórico. Gallup hizo la pregunta abierta por teléfono y agrupó las respuestas.",
+  },
+  {
     id: "yougov-breakfast-2017",
     question: "¿Con qué frecuencia desayunas?",
     date: "21 de septiembre de 2017",
@@ -37,6 +53,7 @@ export const studies = [
     options: [["Sí", 95], ["No", 3], ["No lo sé", 2]],
   },
 ].map((study) => ({
+  source: "YouGov",
   ...study,
   options: study.options.map(([label, percent], index) => ({
     id: `${study.id}-${index + 1}`,

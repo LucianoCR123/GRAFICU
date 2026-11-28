@@ -1,42 +1,30 @@
+import { useState } from "react";
 import { GENDERS, AGE_BRACKETS } from "../constants";
 import { COUNTRIES } from "../countries";
 
-export default function DemographicFilters({ filters, onChange }) {
-  function update(field, value) {
-    onChange({ ...filters, [field]: value });
-  }
+const dimensions = [
+  { id: "ageBracket", name: "Edad", options: AGE_BRACKETS.map(value => ({ value, label: value + " años" })) },
+  { id: "country", name: "País", options: COUNTRIES.map(c => ({ value: c.code, label: c.name })) },
+  { id: "gender", name: "Género", options: GENDERS },
+];
 
-  return (
-    <div className="filters-row">
-      <select aria-label="País" value={filters.country} onChange={(e) => update("country", e.target.value)}>
-        <option value="">Todos los países</option>
-        {COUNTRIES.map((c) => (
-          <option key={c.code} value={c.code}>
-            {c.name}
-          </option>
-        ))}
+export function describeFilters(filters) {
+  return dimensions.map(d => d.options.find(o => o.value === filters[d.id])?.label).filter(Boolean).join(" · ");
+}
+
+export default function DemographicFilters({ filters, onChange }) {
+  const [active, setActive] = useState("ageBracket");
+  const dimension = dimensions.find(d => d.id === active);
+  const summary = describeFilters(filters);
+  return <section className="audience-picker" aria-label="Comparar grupos">
+    <header><strong>Comparar grupos</strong>{summary && <button className="link" onClick={() => onChange({ country: "", gender: "", ageBracket: "" })}>Restablecer</button>}</header>
+    <div className="dimension-tabs">{dimensions.map(d => <button type="button" key={d.id}
+      aria-pressed={active === d.id} onClick={() => setActive(d.id)}>{d.name}{filters[d.id] ? " ✓" : ""}</button>)}</div>
+    <label>{dimension.name}
+      <select value={filters[active]} onChange={e => onChange({ ...filters, [active]: e.target.value })}>
+        <option value="">Todos</option>{dimension.options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
-      <select aria-label="Género" value={filters.gender} onChange={(e) => update("gender", e.target.value)}>
-        <option value="">Todos los géneros</option>
-        {GENDERS.map((g) => (
-          <option key={g.value} value={g.value}>
-            {g.label}
-          </option>
-        ))}
-      </select>
-      <select aria-label="Edad" value={filters.ageBracket} onChange={(e) => update("ageBracket", e.target.value)}>
-        <option value="">Todas las edades</option>
-        {AGE_BRACKETS.map((b) => (
-          <option key={b} value={b}>
-            {b} años
-          </option>
-        ))}
-      </select>
-      {(filters.country || filters.gender || filters.ageBracket) && (
-        <button className="link" onClick={() => onChange({ country: "", gender: "", ageBracket: "" })}>
-          Limpiar filtros
-        </button>
-      )}
-    </div>
-  );
+    </label>
+    <small>{summary ? "Global frente a " + summary : "Mostrando todos los votos"}</small>
+  </section>;
 }

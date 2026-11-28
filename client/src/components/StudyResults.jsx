@@ -14,18 +14,18 @@ export default function StudyResults({ study, community, myOptionId, guess, prev
       {guessed && (
         <p role="status">
           {leaders.some((option) => option.id === guess) ? "¡Acertaste! " : `Predijiste «${guessed.label}». `}
-          {leaders.map((option) => option.label).join(" y ")} · {highest} % en YouGov.
+          {leaders.map((option) => option.label).join(" y ")} · {highest} % en {study.source}.
         </p>
       )}
       <p className="study-source muted">
-        YouGov · {formatNumber.format(study.sample)} adultos de EE. UU. · {study.date}
+        {study.source} · {formatNumber.format(study.sample)} adultos de EE. UU. · {study.date}
       </p>
       <ResultsChart data={study.options} totalVotes={study.sample} initialView="Anillo" />
       <table className="study-table">
         <thead>
           <tr>
             <th scope="col">Respuesta</th>
-            <th scope="col">YouGov</th>
+            <th scope="col">{study.source}</th>
             <th scope="col">{preview ? "Tu voto" : "Graficu"}</th>
           </tr>
         </thead>
@@ -39,6 +39,7 @@ export default function StudyResults({ study, community, myOptionId, guess, prev
           ))}
         </tbody>
       </table>
+      {study.note && <p className="muted small">{study.note}</p>}
       {study.rounded && <p className="muted small">Los porcentajes publicados pueden no sumar 100 % por redondeo.</p>}
       <a href={study.url} target="_blank" rel="noreferrer">Ver encuesta original</a>
     </div>

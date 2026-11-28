@@ -155,7 +155,7 @@ export default function FeedCard({ poll, onRevealed }) {
           <p className="success">Tu voto: {poll.options.find((option) => option.id === myVote.optionId)?.label}</p>
           {awaitingGuess ? (
             <MajorityGuess options={poll.options}
-              question={study ? "¿Qué opción crees que quedó primera en la encuesta de YouGov?" : undefined}
+              question={study ? `¿Qué opción crees que quedó primera en la encuesta de ${study.source}?` : undefined}
               onReveal={(prediction) => {
               setGuess(prediction);
               setAwaitingGuess(false);

@@ -1,0 +1,11 @@
+BEGIN;
+INSERT INTO "Poll" ("id","category","question","updatedAt") VALUES ('pew-reading-2025', 'relatable', 'En los últimos 12 meses, ¿leíste o escuchaste al menos parte de un libro?', CURRENT_TIMESTAMP);
+INSERT INTO "PollOption" ("id","pollId","label","sortOrder") VALUES ('pew-reading-2025-1', 'pew-reading-2025', 'Sí', 0);
+INSERT INTO "PollOption" ("id","pollId","label","sortOrder") VALUES ('pew-reading-2025-2', 'pew-reading-2025', 'Ninguno', 1);
+INSERT INTO "Poll" ("id","category","question","updatedAt") VALUES ('gallup-season-2005', 'relatable', '¿Cuál es tu estación favorita del año?', CURRENT_TIMESTAMP);
+INSERT INTO "PollOption" ("id","pollId","label","sortOrder") VALUES ('gallup-season-2005-1', 'gallup-season-2005', 'Primavera', 0);
+INSERT INTO "PollOption" ("id","pollId","label","sortOrder") VALUES ('gallup-season-2005-2', 'gallup-season-2005', 'Otoño', 1);
+INSERT INTO "PollOption" ("id","pollId","label","sortOrder") VALUES ('gallup-season-2005-3', 'gallup-season-2005', 'Verano', 2);
+INSERT INTO "PollOption" ("id","pollId","label","sortOrder") VALUES ('gallup-season-2005-4', 'gallup-season-2005', 'Invierno', 3);
+INSERT INTO "PollOption" ("id","pollId","label","sortOrder") VALUES ('gallup-season-2005-5', 'gallup-season-2005', 'Sin opinión', 4);
+COMMIT;

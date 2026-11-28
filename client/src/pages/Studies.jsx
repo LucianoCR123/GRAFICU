@@ -100,7 +100,7 @@ function StudyRound({ study, preview, onContinue, isLast }) {
         ) : <p><Link to="/login" state={{ from: "/estudios" }}>Inicia sesión para votar</Link>.</p>
       )}
       {vote && !revealed && (
-        <MajorityGuess options={study.options} question="¿Qué opción crees que quedó primera en la encuesta de YouGov?"
+        <MajorityGuess options={study.options} question={`¿Qué opción crees que quedó primera en la encuesta de ${study.source}?`}
           onReveal={(prediction) => { setGuess(prediction); setRevealed(true); }} />
       )}
       {revealed && (
@@ -140,7 +140,7 @@ function StudiesRound({ preview }) {
         </>
       ) : (
         <section className="study-round">
-          <h1>Comparaste tres encuestas</h1>
+          <h1>Comparaste {studies.length} encuestas</h1>
           <p>¿Cuál resultado te sorprendió más?</p>
           <ul className="study-review">
             {studies.map((item, position) => (

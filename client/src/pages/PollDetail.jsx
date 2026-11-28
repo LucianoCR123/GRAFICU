@@ -5,7 +5,7 @@ import { readGuestVote, saveGuestVote, useGuestPreview } from "../GuestPreview";
 import { useAuth } from "../AuthContext";
 import { labelFor, CATEGORIES, PROFILE_FIELD_PHRASES } from "../constants";
 import { describeAudience, hasAudience } from "../audience";
-import DemographicFilters from "../components/DemographicFilters";
+import DemographicFilters, { describeFilters } from "../components/DemographicFilters";
 import ResultsChart from "../components/ResultsChart";
 import MajorityGuess, { MajorityGuessResult } from "../components/MajorityGuess";
 import StudyResults from "../components/StudyResults";
@@ -95,7 +95,7 @@ function PollDetailContent({ id }) {
   const resultGroups = results
     ? [
         { label: "Global", bucket: results.overall },
-        ...(results.filtered ? [{ label: "Grupo filtrado", bucket: results.filtered }] : []),
+        ...(results.filtered ? [{ label: describeFilters(filters), bucket: results.filtered }] : []),
       ]
     : [];
   const guestRestricted = preview && (poll.requiredProfileField || hasAudience(poll.audience));
@@ -234,7 +234,7 @@ function PollDetailContent({ id }) {
 
       {awaitingGuess && (
         <MajorityGuess options={poll.options}
-          question={study ? "¿Qué opción crees que quedó primera en la encuesta de YouGov?" : undefined}
+          question={study ? `¿Qué opción crees que quedó primera en la encuesta de ${study.source}?` : undefined}
           onReveal={(prediction) => {
           setGuess(prediction);
           setAwaitingGuess(false);

@@ -2,7 +2,10 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useGuestPreview } from "../GuestPreview";
 import SwipeFeed from "../components/SwipeFeed";
 
+import AgeDiscovery from "./AgeDiscovery";
+
 const modes = [
+  { id: "edad", title: "Gente de tu edad", detail: "Descubre cómo votan quienes comparten tu rango de edad.", mark: "◎" },
   { id: "daily", title: "Graficu Daily", detail: "Tres preguntas para descubrir cómo respondió la comunidad.", mark: "◷" },
   { id: "explorar", title: "Explorar", detail: "Vota y compara por país, edad o género.", mark: "◎" },
   { id: "estudios", title: "Estudios", detail: "Pon tu respuesta frente a una encuesta real.", mark: "▥" },
@@ -22,7 +25,7 @@ export default function Home() {
           <Link to={homePath}>← Inicio</Link>
           <h1>{selected.title}</h1>
         </header>
-        <SwipeFeed key={selected.id} mode={selected.id} />
+        {selected.id === "edad" ? <AgeDiscovery /> : <SwipeFeed key={selected.id} mode={selected.id} />}
       </div>
     );
   }
