@@ -1081,3 +1081,13 @@
 }
 .age-stream { display: grid; gap: .85rem; }
 .age-stream .card { min-height: 10rem; margin: 0; }
+
+.mode-card-reto { grid-column: 1 / -1; background: #f7dce0; border-color: #eabfc8; }
+.challenge-page { display: grid; gap: 1rem; }
+.challenge-card { display: grid; gap: 1rem; background: linear-gradient(155deg,#fbe6e8,white 16rem); }
+.challenge-card .badge { display: inline-flex; align-items: center; gap:.3rem; justify-self:start; background:#f3ccd3; color:#68223e; }
+.challenge-card .option-list button { min-height: 48px; text-align:start; background:white; border:1px solid #dfc9cf; }
+.challenge-card article { border-bottom:1px solid var(--border); padding-bottom:.7rem; }
+.challenge-card article h2 { margin:0; }
+.challenge-share { display:grid; gap:.6rem; }
+.challenge-share button { display:flex; justify-content:center; align-items:center; gap:.4rem; }

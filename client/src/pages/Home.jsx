@@ -5,6 +5,7 @@ import SwipeFeed from "../components/SwipeFeed";
 import AgeDiscovery from "./AgeDiscovery";
 
 const modes = [
+  { id: "reto", title: "¿Qué tan parecido pensamos?", detail: "Tres dilemas picantes. Reta a un amigo y comparen lo que eligieron.", mark: "♥" },
   { id: "edad", title: "Gente de tu edad", detail: "Descubre cómo votan quienes comparten tu rango de edad.", mark: "◎" },
   { id: "daily", title: "Graficu Daily", detail: "Tres preguntas para descubrir cómo respondió la comunidad.", mark: "◷" },
   { id: "explorar", title: "Explorar", detail: "Vota y compara por país, edad o género.", mark: "◎" },
@@ -14,7 +15,7 @@ const modes = [
 
 export default function Home() {
   const [params] = useSearchParams();
-  const selected = modes.find(({ id }) => id === params.get("vista") && id !== "estudios");
+  const selected = modes.find(({ id }) => id === params.get("vista") && !["estudios", "reto"].includes(id));
   const preview = useGuestPreview();
   const homePath = preview ? "/?prueba=1" : "/";
 
@@ -39,7 +40,7 @@ export default function Home() {
 
       <nav className="mode-grid" aria-label="Modalidades de Graficu">
         {modes.map(({ id, title, detail, mark }) => {
-          const path = id === "estudios"
+          const path = id === "reto" ? "/reto" : id === "estudios"
             ? preview ? "/estudios?prueba=1" : "/estudios"
             : `/?vista=${id}${preview ? "&prueba=1" : ""}`;
           return (
