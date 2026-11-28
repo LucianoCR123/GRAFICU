@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { api } from "../api";
+import { useGuestPreview } from "../GuestPreview";
 import { useAuth } from "../AuthContext";
 import MajorityGuess from "../components/MajorityGuess";
 import StudyResults from "../components/StudyResults";
@@ -114,8 +115,7 @@ function StudyRound({ study, preview, onContinue, isLast }) {
 }
 
 export default function Studies() {
-  const [params] = useSearchParams();
-  const preview = params.get("prueba") === "1";
+  const preview = useGuestPreview();
   return <StudiesRound key={String(preview)} preview={preview} />;
 }
 

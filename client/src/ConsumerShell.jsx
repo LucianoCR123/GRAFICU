@@ -1,4 +1,5 @@
 import { Routes, Route, Navigate } from "react-router-dom";
+import { GuestPreviewProvider } from "./GuestPreview";
 import BottomNav from "./components/BottomNav";
 import { RequireAuth } from "./components/RouteGuards";
 import Home from "./pages/Home";
@@ -16,7 +17,8 @@ import Profile from "./pages/Profile";
 // herramienta de escritorio para Luciano, no parte de la experiencia movil.
 export default function ConsumerShell() {
   return (
-    <div className="app-frame">
+    <GuestPreviewProvider>
+      <div className="app-frame">
       <div className="app-content">
         <Routes>
           <Route path="/" element={<Home />} />
@@ -46,6 +48,7 @@ export default function ConsumerShell() {
         </Routes>
       </div>
       <BottomNav />
-    </div>
+      </div>
+    </GuestPreviewProvider>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api";
+import { readGuestVote, saveGuestVote, useGuestPreview } from "../GuestPreview";
 import { useAuth } from "../AuthContext";
 import { labelFor, CATEGORIES, CATEGORY_EMOJI, PROFILE_FIELD_PHRASES } from "../constants";
 import { describeAudience, hasAudience } from "../audience";
@@ -12,7 +13,8 @@ import MajorityGuess, { MajorityGuessResult } from "./MajorityGuess";
 export default function FeedCard({ poll, onRevealed }) {
   const { user } = useAuth();
   const study = studyForPoll(poll.id);
-  const [myVote, setMyVote] = useState(poll.myVote);
+  const preview = useGuestPreview();
+  const [myVote, setMyVote] = useState(() => preview ? readGuestVote(poll.id) : poll.myVote);
   const [voting, setVoting] = useState(false);
   const [voteError, setVoteError] = useState("");
   const [guess, setGuess] = useState(null);
@@ -22,9 +24,10 @@ export default function FeedCard({ poll, onRevealed }) {
   const [resultsAttempt, setResultsAttempt] = useState(0);
 
   const hasVoted = Boolean(myVote);
-  const missingField = poll.requiredProfileField && user && !user[poll.requiredProfileField];
-  const blockedByAudience = user && poll.canVote && !poll.canVote.ok;
-  const canVoteInline = user && !poll.hasCounterQuestion && !missingField && !blockedByAudience;
+  const guestRestricted = preview && (poll.requiredProfileField || hasAudience(poll.audience));
+  const missingField = !preview && poll.requiredProfileField && user && !user[poll.requiredProfileField];
+  const blockedByAudience = !preview && user && poll.canVote && !poll.canVote.ok;
+  const canVoteInline = (user || preview) && !guestRestricted && !poll.hasCounterQuestion && !missingField && !blockedByAudience;
   useEffect(() => {
     if (!hasVoted || awaitingGuess) return;
     let active = true;
@@ -39,7 +42,7 @@ export default function FeedCard({ poll, onRevealed }) {
     setVoteError("");
     setVoting(true);
     try {
-      const vote = await api.vote(poll.id, { optionId });
+      const vote = preview ? saveGuestVote(poll.id, { optionId }) : await api.vote(poll.id, { optionId });
       setAwaitingGuess(Boolean(study) || poll.totalVotes > 0);
       setMyVote(vote);
     } catch (err) {
@@ -89,13 +92,17 @@ export default function FeedCard({ poll, onRevealed }) {
         </ul>
       )}
 
-      {!hasVoted && !user && (
+      {!hasVoted && !user && !preview && (
         <div className="vote-locked-banner">
           <p className="muted small">Inicia sesión para votar.</p>
           <Link to="/login">
             <button type="button">Entrar</button>
           </Link>
         </div>
+      )}
+
+      {guestRestricted && (
+        <p className="muted small">Encuesta con requisitos de participación. <Link to={`/encuestas/${poll.id}`}>Ver resultados</Link></p>
       )}
 
       {!hasVoted && blockedByAudience && (
@@ -134,7 +141,7 @@ export default function FeedCard({ poll, onRevealed }) {
         </div>
       )}
 
-      {!hasVoted && user && !missingField && !blockedByAudience && poll.hasCounterQuestion && (
+      {!hasVoted && (user || preview) && !guestRestricted && !missingField && !blockedByAudience && poll.hasCounterQuestion && (
         <Link to={`/encuestas/${poll.id}`}>
           <button type="button">Responder (tiene pregunta de control)</button>
         </Link>
@@ -144,6 +151,7 @@ export default function FeedCard({ poll, onRevealed }) {
 
       {hasVoted && (
         <div>
+          {preview && <p className="muted small">Voto de prueba. Los resultados muestran los votos de la comunidad.</p>}
           <p className="success">Tu voto: {poll.options.find((option) => option.id === myVote.optionId)?.label}</p>
           {awaitingGuess ? (
             <MajorityGuess options={poll.options}
@@ -160,7 +168,7 @@ export default function FeedCard({ poll, onRevealed }) {
                 options={poll.options}
                 bucket={results.overall}
                 guess={guess}
-                myOptionId={myVote.optionId}
+                myOptionId={preview ? undefined : myVote.optionId}
               />}
               <ResultsChart
                 compact

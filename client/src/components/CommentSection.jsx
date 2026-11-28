@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 
-export default function CommentSection({ pollId, canComment }) {
+export default function CommentSection({ pollId, canComment, readOnly = false }) {
   const [comments, setComments] = useState(null);
   const [error, setError] = useState("");
   const [text, setText] = useState("");
@@ -53,7 +53,7 @@ export default function CommentSection({ pollId, canComment }) {
           </button>
         </form>
       ) : (
-        <p className="muted small">Vota para poder comentar.</p>
+        <p className="muted small">{readOnly ? "Puedes leer comentarios como invitado." : "Vota para poder comentar."}</p>
       )}
 
       {error && <p className="error">{error}</p>}

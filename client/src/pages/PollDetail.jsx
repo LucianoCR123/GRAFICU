@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api";
+import { readGuestVote, saveGuestVote, useGuestPreview } from "../GuestPreview";
 import { useAuth } from "../AuthContext";
 import { labelFor, CATEGORIES, PROFILE_FIELD_PHRASES } from "../constants";
 import { describeAudience, hasAudience } from "../audience";
@@ -19,6 +20,7 @@ export default function PollDetail() {
 function PollDetailContent({ id }) {
   const { user } = useAuth();
   const study = studyForPoll(id);
+  const preview = useGuestPreview();
 
   const [poll, setPoll] = useState(null);
   const [error, setError] = useState("");
@@ -39,13 +41,14 @@ function PollDetailContent({ id }) {
     api.getPoll(id).then(
       (data) => {
         if (!active) return;
-        setPoll(data);
-        setShowResults(Boolean(data.myVote));
+        const myVote = preview ? readGuestVote(id) : data.myVote;
+        setPoll({ ...data, myVote });
+        setShowResults(Boolean(myVote) || (preview && Boolean(data.requiredProfileField || hasAudience(data.audience))));
       },
       (err) => { if (active) setError(err.message); },
     );
     return () => { active = false; };
-  }, [id]);
+  }, [id, preview]);
 
   useEffect(() => {
     if (!showResults) return;
@@ -72,7 +75,8 @@ function PollDetailContent({ id }) {
     }
     setVoting(true);
     try {
-      const vote = await api.vote(id, { optionId: selectedOption, counterOptionId: selectedCounter || undefined });
+      const payload = { optionId: selectedOption, counterOptionId: selectedCounter || undefined };
+      const vote = preview ? saveGuestVote(id, payload) : await api.vote(id, payload);
       setPoll((p) => ({ ...p, myVote: vote }));
       const canGuess = Boolean(study) || poll.totalVotes > 0;
       setAwaitingGuess(canGuess);
@@ -94,8 +98,9 @@ function PollDetailContent({ id }) {
         ...(results.filtered ? [{ label: "Grupo filtrado", bucket: results.filtered }] : []),
       ]
     : [];
-  const missingField = poll.requiredProfileField && user && !user[poll.requiredProfileField];
-  const blockedByAudience = user && poll.canVote && !poll.canVote.ok;
+  const guestRestricted = preview && (poll.requiredProfileField || hasAudience(poll.audience));
+  const missingField = !preview && poll.requiredProfileField && user && !user[poll.requiredProfileField];
+  const blockedByAudience = !preview && user && poll.canVote && !poll.canVote.ok;
 
   return (
     <div className="page">
@@ -159,7 +164,11 @@ function PollDetailContent({ id }) {
         </div>
       )}
 
-      {!alreadyVoted && !missingField && !blockedByAudience && (
+      {preview && <p className="muted small">
+        {guestRestricted ? "Esta pregunta tiene requisitos de participación. Puedes ver los resultados." : "Modo invitado. Tu voto se queda en este navegador."}
+      </p>}
+
+      {!alreadyVoted && !guestRestricted && !missingField && !blockedByAudience && (
         <form className="card" onSubmit={handleVote}>
           <div className="option-list">
             {poll.options.map((o) => (
@@ -204,7 +213,7 @@ function PollDetailContent({ id }) {
 
           {voteError && <p className="error">{voteError}</p>}
 
-          {user ? (
+          {user || preview ? (
             <button type="submit" disabled={voting}>
               {voting ? "Votando..." : "Votar"}
             </button>
@@ -256,7 +265,7 @@ function PollDetailContent({ id }) {
                 options={poll.options}
                 bucket={results.overall}
                 guess={guess}
-                myOptionId={poll.myVote.optionId}
+                myOptionId={preview ? undefined : poll.myVote.optionId}
               />}
               {study && <StudyResults study={study} community={results.overall} guess={guess} />}
               {(!study || results.filtered) && <div className={results.filtered ? "result-groups result-groups-compared" : "result-groups"}>
@@ -305,7 +314,7 @@ function PollDetailContent({ id }) {
         </div>
       )}
 
-      <CommentSection pollId={id} canComment={alreadyVoted} />
+      <CommentSection pollId={id} canComment={!preview && alreadyVoted} readOnly={preview} />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from "react-router-dom";
+import { useGuestPreview } from "../GuestPreview";
 import SwipeFeed from "../components/SwipeFeed";
 
 const modes = [
@@ -11,7 +12,7 @@ const modes = [
 export default function Home() {
   const [params] = useSearchParams();
   const selected = modes.find(({ id }) => id === params.get("vista") && id !== "estudios");
-  const preview = params.get("prueba") === "1";
+  const preview = useGuestPreview();
   const homePath = preview ? "/?prueba=1" : "/";
 
   if (selected) {
@@ -30,6 +31,7 @@ export default function Home() {
     <main className="page mode-hub">
       <div aria-label="Graficu" className="graficu-wordmark"><span aria-hidden="true">▥</span> graficu</div>
       <h1>¿Tú qué piensas?</h1>
+      {preview && <p className="muted small">Modo invitado · Tus votos quedan en este navegador.</p>}
       <p className="hub-intro">Responde una pregunta y descubre cómo la ven los demás.</p>
 
       <nav className="mode-grid" aria-label="Modalidades de Graficu">
